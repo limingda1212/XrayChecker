@@ -1,5 +1,11 @@
 # 🌐 XrayChecker
 
+---
+
+[English translation version | README in English (click here)](./README_EN.md)
+
+---
+
 **多线程 V2Ray/Xray 代理检测工具**  
 *快速、硬核、高效*
 
