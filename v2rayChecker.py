@@ -321,7 +321,8 @@ class SmartLogger:
             except Exception:
                 pass
 
-MAIN_LOGGER = SmartLogger("./data/checker_history.log")
+LOG_FILE = "./data/checker_history.log"
+MAIN_LOGGER = SmartLogger(LOG_FILE)
 logging.basicConfig(format="%(asctime)s - %(message)s", level=logging.INFO, datefmt='%H:%M:%S')
 
 # 安全打印到控制台并写入日志
@@ -1657,6 +1658,34 @@ def kill_all_cores_manual():
     else:
         safe_print("[bold green]✅ 全部清理完毕！[/]")
 
+# 清理日志
+def clean_log():
+    """清理日志文件"""
+    log_size = os.path.getsize(LOG_FILE)
+    # print(log_size)
+
+    if log_size <= 24:
+        safe_print("[green]日志为空，无需清理[/]")
+        Prompt.ask("\n[bold]按Enter返回菜单...[/]", password=False)
+        return
+    elif log_size <= 1024000:
+        safe_print(f"[blue] 文件大小{log_size/1024:.3f} KB")
+    elif log_size > 1024000:
+        safe_print(f"[blue] 文件大小{(log_size/1024)/1024:.3f} MB")
+
+    ch = Prompt.ask("是否清理(yes/no)", default="no").split()
+    ch = ch[0]
+
+    if ch == "yes" or ch == "y" or ch == "Y" or ch == "Yes" or ch == "YES":
+        f = open(LOG_FILE,"w")
+        f.close()
+
+        safe_print("[green]清理完毕[/]")
+        Prompt.ask("\n[bold]按Enter返回菜单...[/]", password=False)
+
+    else:
+        safe_print("[red]放弃清理[/]")
+
 # 交互式主菜单
 def interactive_menu():
     """交互式菜单"""
@@ -1675,6 +1704,7 @@ def interactive_menu():
             table.add_row("4", "聚合器", "从url集合批量下载数据、合并并检查")
 
         table.add_row("5", "重置核心", "杀死所有xray进程")
+        table.add_row("6", "清空日志", "清理检查日志")
         table.add_row("0", "退出", "关闭程序")
 
         console.print(table)
@@ -1709,12 +1739,12 @@ def interactive_menu():
         # 文件加载
         if ch == '1':
             defaults["file"] = Prompt.ask("[cyan][?][/] 文件路径").strip('"')
-            if not defaults["file"]: continue
+            if not defaults["file"]: safe_print("[bold red]停止操作[/]");continue
 
         # 网址加载
         elif ch == '2':
             defaults["url"] = Prompt.ask("[cyan][?][/] URL链接").strip()
-            if not defaults["url"]: continue
+            if not defaults["url"]: safe_print("[bold red]停止操作[/]");continue
 
         # 重新检查
         elif ch == '3':
@@ -1738,11 +1768,17 @@ def interactive_menu():
             except Exception as e:
                 safe_print(f"[bold red]聚合器错误：{e}[/]")
                 continue
-        # 聚合器收集清洗完后将会执行检查是否可用
+            # 聚合器收集清洗完后将会执行检查是否可用
 
+        # 杀死进程
         elif ch == '5':
             kill_all_cores_manual()
             continue
+
+        elif ch == '6':
+            clean_log()
+            continue
+
 
         if Confirm.ask("是否启用速度测试？", default=False):
             defaults["speed_check"] = True
@@ -1768,6 +1804,18 @@ def interactive_menu():
             traceback.print_exc()
 
         Prompt.ask("\n[bold]按Enter返回菜单...[/]", password=False)
+
+# 字符图标
+def print_xraychecker():
+    """打印一个好看的图标"""
+    print(r"""===========================================================
+__  __                 ____ _               _             
+\ \/ /_ __ __ _ _   _ / ___| |__   ___  ___| | _____ _ __ 
+ \  /| '__/ _` | | | | |   | '_ \ / _ \/ __| |/ / _ \ '__|
+ /  \| | | (_| | |_| | |___| | | |  __/ (__|   <  __/ |   
+/_/\_\_|  \__,_|\__, |\____|_| |_|\___|\___|_|\_\___|_|   
+                |___/                                     
+===========================================================""")
 
 # 主入口
 def main():
@@ -1800,6 +1848,7 @@ def main():
     # 列表的第一个元素 sys.argv[0] 永远是脚本文件名，其余元素是用户传入的参数。
     # 当没有其他参数传递,只有一个文件名
     if len(sys.argv) == 1:
+        print_xraychecker()
         # 进入主菜单
         interactive_menu()
 

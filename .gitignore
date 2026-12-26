@@ -27,6 +27,8 @@ Thumbs.db
 # 自己的特定文件
 text/
 failed_batches/
-bin/xray
 bin/geoip.dat
 bin/geosite.dat
+bin/LICENSE
+bin/README.md
+bin/xray
